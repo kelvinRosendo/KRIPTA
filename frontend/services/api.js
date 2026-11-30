@@ -47,33 +47,46 @@ async function devFallback(method, path, body) {
   return value;
 }
 
-async function apiRequest(method, path, body) {
-  var headers = { 'Content-Type': 'application/json' };
-  if (State.token) {
+async function apiRequest(method, path, body, timeoutMs) {
+  var headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (State.token && path !== '/health') {
     headers['Authorization'] = 'Bearer ' + State.token;
   }
 
+  var controller = timeoutMs ? new AbortController() : null;
+  var timeout = controller && setTimeout(function () { controller.abort(); }, timeoutMs);
   var res;
+  var responseText;
   try {
     res = await fetch(API_URL + path, {
       method: method,
       headers: headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller ? controller.signal : undefined,
     });
+    responseText = await res.text();
   } catch (e) {
+    if (controller && controller.signal.aborted) {
+      var timeoutError = new Error('O servidor demorou para responder. Aguarde alguns segundos e tente novamente.');
+      timeoutError.status = 0;
+      timeoutError.code = 'TIMEOUT';
+      throw timeoutError;
+    }
     var mock = await devFallback(method, path, body);
     if (mock !== undefined) return mock;
     var netErr = new Error('Não foi possível conectar ao servidor. Verifique sua conexão.');
     netErr.status = 0;
     netErr.code = 'NETWORK_ERROR';
     throw netErr;
+  } finally {
+    if (controller) clearTimeout(timeout);
   }
 
   var payload = null;
-  var text = await res.text();
-  if (text) {
+  if (responseText) {
     try {
-      payload = JSON.parse(text);
+      payload = JSON.parse(responseText);
     } catch (e) {
       payload = null;
     }
@@ -100,11 +113,11 @@ async function apiRequest(method, path, body) {
 }
 
 var api = {
-  get: function (path) {
-    return apiRequest('GET', path);
+  get: function (path, timeoutMs) {
+    return apiRequest('GET', path, undefined, timeoutMs);
   },
-  post: function (path, body) {
-    return apiRequest('POST', path, body);
+  post: function (path, body, timeoutMs) {
+    return apiRequest('POST', path, body, timeoutMs);
   },
   put: function (path, body) {
     return apiRequest('PUT', path, body);

@@ -139,6 +139,17 @@ input::placeholder, textarea::placeholder { color: var(--app-secondary); opacity
 .auth-card > :first-child > div { width: 64px; height: 64px; margin-bottom: 8px; }
 .auth-card h1 { color: var(--app-text); }
 .auth-card .btn-primary { max-width: none; }
+.install-offer {
+  margin-top: 20px;
+  padding: 12px;
+  background: var(--app-muted);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+}
+.install-offer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.install-offer .btn-primary { width: auto; min-height: 44px; padding: 10px 15px; margin: 0; font-size: 14px; }
+#dismiss-install { min-height: 44px; padding: 0 12px; color: var(--app-link); font-size: 14px; font-weight: 750; }
+#install-help { margin-top: 8px; color: var(--app-subtle); font-size: 13px; }
 #screen-login, #screen-register { padding: 20px 0; }
 #screen-login > .auth-card, #screen-register > .auth-card { min-width: 0; }
 
@@ -194,6 +205,9 @@ input::placeholder, textarea::placeholder { color: var(--app-secondary); opacity
   }
   .auth-art .app-wordmark { color: white; }
   .auth-art-logo { width: min(80%, 400px); margin: 26px auto; }
+  .auth-art img {
+    filter: grayscale(1) contrast(.2) brightness(1.9);
+  }
   .auth-art-title { font: 800 clamp(23px, 3vw, 34px)/1.16 Nunito, sans-serif; max-width: 24ch; margin-bottom: 8px; }
 }
 
@@ -525,13 +539,6 @@ button[aria-busy="true"] { cursor: wait; opacity: .72; }
   --brand-cyan: #42ddd7;
   --brand-lilac: #b28fff;
   --brand-indigo: #3d3db4;
-}
-[data-brand-logo] { mix-blend-mode: multiply; }
-[data-theme="dark"] [data-brand-logo] { mix-blend-mode: screen; }
-.app-wordmark [data-brand-logo] {
-  width: 34px; height: 38px; object-fit: cover;
-  transform: scale(1.5); clip-path: inset(8% 15%);
-  margin-inline: 4px;
 }
 .bottomnav { isolation: isolate; }
 .bottomnav .navitem { position: relative; z-index: 1; transition: color 240ms ease; }

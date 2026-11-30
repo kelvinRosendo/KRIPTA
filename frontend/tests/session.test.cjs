@@ -19,3 +19,25 @@ test('401 clears session, validation fields survive and auth never falls back to
   await assert.rejects(context.api.post('/auth/register',{}), {code:'NETWORK_ERROR'});
   assert.equal(context.normalizeError(400,{errors:{rm:'Obrigatório'}}).fields.rm,'Obrigatório');
 });
+
+test('startup health check is public and login can time out while reading the response', async () => {
+  const context = vm.createContext({
+    API_URL: 'https://api.example/api', State: { token: 'jwt' }, DEV_MODE: false,
+    AbortController, setTimeout, clearTimeout,
+    fetch: async (url, { headers, signal }) => {
+      if (url.endsWith('/health')) {
+        assert.equal(Object.keys(headers).length, 0);
+        return { ok: true, text: async () => '{"status":"UP"}' };
+      }
+      return {
+        ok: true,
+        text: () => new Promise((resolve, reject) => {
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+        })
+      };
+    }
+  });
+  vm.runInContext(fs.readFileSync('services/api.js', 'utf8'), context);
+  assert.equal((await context.api.get('/health', 100)).status, 'UP');
+  await assert.rejects(context.api.post('/auth/login', {}, 10), { code: 'TIMEOUT' });
+});

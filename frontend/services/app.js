@@ -101,8 +101,8 @@ async function healthCheck() {
   }
 
   try {
-    var res = await api.get('/health');
-    apply(true, (res && res.status) ? String(res.status) : 'Online');
+    var res = await api.get('/health', 75000);
+    apply(Boolean(res && res.status === 'UP'), res && res.status === 'UP' ? 'Online' : 'Offline');
   } catch (e) {
     apply(false, 'Offline');
   }
@@ -1484,14 +1484,19 @@ function bindKaiSend() {
 async function submitLogin(form) {
   var btn = form.querySelector('button[type="submit"]');
   var errEl = document.getElementById('login-error');
+  var statusEl = document.getElementById('login-status');
+  if (btn.disabled) return;
   errEl.textContent = '';
   var student = form.elements.role.value === 'ALUNO';
   if (student && form.elements.curso.disabled) {
     errEl.textContent = 'Aguarde o carregamento dos cursos ou tente novamente.';
     return;
   }
-  if (btn.disabled || !form.reportValidity()) return;
-  submitBtnLoading(btn);
+  if (!form.reportValidity()) return;
+  submitBtnLoading(btn, 'Entrando…');
+  var slowLogin = setTimeout(function () {
+    statusEl.textContent = 'O servidor está demorando para responder.';
+  }, 4000);
   try {
     await loginUser({
       email: form.elements['email'].value,
@@ -1515,6 +1520,8 @@ async function submitLogin(form) {
     if (errEl) errEl.textContent = cleanError(e);
     toast(cleanError(e), 'error');
   } finally {
+    clearTimeout(slowLogin);
+    statusEl.textContent = '';
     submitBtnReset(btn);
   }
 }
@@ -1578,7 +1585,11 @@ async function submitRegister(form) {
   }
   submitBtnLoading(btn);
   try {
-    await registerUser(payload); logout(); goTo('login'); toast('Cadastro concluído. Entre com seu e-mail e senha.');
+    await registerUser(payload);
+    logout();
+    goTo('login');
+    offerKriptaInstallAfterRegistration();
+    toast('Cadastro concluído. Entre com seu e-mail e senha.');
   } catch (e) {
     if (errEl) errEl.textContent = cleanError(e);
     toast(cleanError(e), 'error');

@@ -4,10 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KRIPTA</title>
+  <meta name="theme-color" content="#17162A">
+  <link rel="manifest" href="manifest.webmanifest?v=3">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="shortcut icon" href="assets/kripta-logo-light.jpeg" type="image/jpeg">
+  <link rel="icon" href="assets/KriptaLogoNw.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/kripta-icon-192.png?v=3">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
 
   <script>
@@ -34,7 +37,7 @@
 
   <script src="services/prefs.js"></script>
   <link rel="stylesheet" href="styles/output.css?v=20261019" onerror="window.kriptaCssError && window.kriptaCssError()">
-  <link rel="stylesheet" href="styles/redesign.css">
+  <link rel="stylesheet" href="styles/redesign.css?v=3">
 </head>
 <body>
   <svg class="icon-definitions" aria-hidden="true" focusable="false">
@@ -67,7 +70,7 @@
 <div class="device">
 
   <header class="statusbar" id="app-header" hidden>
-    <span class="app-wordmark"><img data-brand-logo src="assets/kripta-logo-light.jpeg" alt=""> KRIPTA</span>
+    <span class="app-wordmark"><img src="assets/KriptaLogoNw.png" alt=""> KRIPTA</span>
     <div class="statusbar-actions">
       <button type="button" class="icon-btn header-settings" aria-label="Configurações" title="Configurações" onclick="goTo('configuracoes')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 3h3.6l.5 2.3 1.7 1 2.2-.7L20 8.7l-1.7 1.6v2l1.7 1.6-1.8 3.1-2.2-.7-1.7 1-.5 2.3h-3.6l-.5-2.3-1.7-1-2.2.7L4 13.9l1.7-1.6v-2L4 8.7l1.8-3.1 2.2.7 1.7-1z"/><circle cx="12" cy="11.3" r="2.7"/></svg></button>
       <button type="button" class="statusbar-avatar" aria-label="Abrir perfil" onclick="openProfileDrawer()"><span id="header-avatar-initial">A</span></button>
@@ -82,20 +85,28 @@
        ══════════════════════════════════════════════════ -->
   <section class="screen" id="screen-login">
     <div class="auth-art" aria-hidden="true">
-      <div class="app-wordmark"><img data-brand-logo src="assets/kripta-logo-light.jpeg" alt=""> KRIPTA</div>
-      <img class="auth-art-logo" data-brand-logo src="assets/kripta-logo-light.jpeg" alt="">
+      <div class="app-wordmark"><img src="assets/KriptaLogoNw.png" alt=""> KRIPTA</div>
+      <img class="auth-art-logo" src="assets/KriptaLogoNw.png" alt="">
       <div><p class="auth-art-title">Sua rotina de estudos, em um só lugar.</p><p>Tarefas, matérias, agenda e progresso.</p></div>
     </div>
     <div class="card auth-card">
       <div class="text-center mt-6">
         <div class="w-[150px] h-[150px] mx-auto mb-4 flex items-center justify-center">
-          <img data-brand-logo src="assets/kripta-logo-light.jpeg" alt="KRIPTA" class="max-w-full max-h-full object-contain">
+          <img src="assets/KriptaLogoNw.png" alt="KRIPTA" class="max-w-full max-h-full object-contain">
         </div>
         <h1 class="font-display text-[38px] font-bold tracking-tight text-indigo">Entrar</h1>
         <p class="text-text-mid text-[15px] mt-2 leading-[1.55]">
           Que bom te ver de novo. Continue de onde parou.
         </p>
       </div>
+
+      <section class="install-offer" id="install-offer" aria-label="Instalar o Kripta" hidden>
+        <div class="install-offer-actions">
+          <button type="button" class="btn-primary" id="install-app">Instalar o Kripta</button>
+          <button type="button" id="dismiss-install">Agora não</button>
+        </div>
+        <p id="install-help" role="status" hidden></p>
+      </section>
 
       <form id="login-form" class="flex flex-col gap-3 mt-8" novalidate>
         <label class="flex flex-col gap-1">
@@ -119,7 +130,7 @@
           </label>
           <label class="flex flex-col gap-1 text-xs font-bold text-text-mid">SÉRIE
             <select name="serie" required class="w-full border border-border rounded-md bg-bg px-3.5 py-2.5 text-sm">
-              <option value="">Escolha a série</option>
+              <option value="">Selecione</option>
               <option value="1">1ª série</option>
               <option value="2">2ª série</option>
               <option value="3">3ª série</option>
@@ -143,7 +154,10 @@
           <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••"
                  class="w-full border border-border rounded-md bg-bg px-3.5 py-2.5 text-sm outline-none focus:border-indigo">
         </label>
-        <div id="login-error" class="text-[12px] text-crimson font-semibold min-h-[16px]"></div>
+        <div class="text-[12px] min-h-[16px]">
+          <div id="login-error" class="text-crimson font-semibold" role="alert"></div>
+          <div id="login-status" class="text-text-mid" role="status"></div>
+        </div>
         <button type="submit" class="btn-primary">Entrar</button>
       </form>
 
@@ -159,14 +173,14 @@
        ══════════════════════════════════════════════════ -->
   <section class="screen" id="screen-register">
     <div class="auth-art" aria-hidden="true">
-      <div class="app-wordmark"><img data-brand-logo src="assets/kripta-logo-light.jpeg" alt=""> KRIPTA</div>
-      <img class="auth-art-logo" data-brand-logo src="assets/kripta-logo-light.jpeg" alt="">
+      <div class="app-wordmark"><img src="assets/KriptaLogoNw.png" alt=""> KRIPTA</div>
+      <img class="auth-art-logo" src="assets/KriptaLogoNw.png" alt="">
       <div><p class="auth-art-title">Sua rotina de estudos, em um só lugar.</p><p>Tarefas, matérias, agenda e progresso.</p></div>
     </div>
     <div class="card auth-card">
       <div class="text-center mt-6">
         <div class="w-[120px] h-[120px] mx-auto mb-4 flex items-center justify-center">
-          <img data-brand-logo src="assets/kripta-logo-light.jpeg" alt="KRIPTA" class="max-w-full max-h-full object-contain">
+          <img src="assets/KriptaLogoNw.png" alt="KRIPTA" class="max-w-full max-h-full object-contain">
         </div>
         <h1 class="font-display text-[30px] font-bold tracking-tight text-indigo">Criar conta</h1>
         <p class="text-text-mid text-[14px] mt-2 leading-[1.55]">
@@ -244,7 +258,7 @@
           <h2 id="home-highlight-title"></h2>
           <button type="button" onclick="goTo('tasks')">Ver tarefas <span aria-hidden="true">→</span></button>
         </div>
-        <img data-brand-logo src="assets/kripta-logo-light.jpeg" alt="">
+        <img src="assets/KriptaLogoNw.png" alt="">
       </article>
       <div class="home-stats">
         <div class="card p-4 flex items-center gap-[14px] border-orange border-[1.5px]" id="home-streak-card">
@@ -887,7 +901,7 @@
        BOTTOM NAV
        ══════════════════════════════════════════════════ -->
   <nav class="bottomnav" id="bottomnav" aria-label="Navegação principal" style="display:none;">
-    <div class="app-wordmark sidebar-brand"><img data-brand-logo src="assets/kripta-logo-light.jpeg" alt=""> KRIPTA</div>
+    <div class="app-wordmark sidebar-brand"><img src="assets/KriptaLogoNw.png" alt=""> KRIPTA</div>
     <button class="navitem" data-screen="home" onclick="goTo('home')">
       <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg>
       <span>Início</span>
@@ -987,6 +1001,7 @@
 <script src="services/notifications.js"></script>
 <script src="services/streak.js"></script>
 <script src="services/kai.js"></script>
+<script src="services/install.js"></script>
 <script src="services/app.js"></script>
 <script src="services/navigation.js"></script>
 <script src="services/modal.js"></script>

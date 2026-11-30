@@ -13,7 +13,10 @@ async function loginUser(data) {
     credentials.serieMtec = data.grade;
   }
   if (data.roomCode) credentials.codigoSala = data.roomCode;
-  var res = await api.post('/auth/login', credentials);
+  var res = await api.post('/auth/login', credentials, 25000);
+  if (!res || !res.token) {
+    throw new Error('O servidor ainda não confirmou o login. Tente novamente em alguns segundos.');
+  }
   storeAuth(res);
   return res;
 }
